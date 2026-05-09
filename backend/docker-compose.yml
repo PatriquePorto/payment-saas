@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: payment_saas_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: payment_saas
+    ports:
+      - "5332:5432"
+    volumes:
+      - payment_saas_postgres_data:/var/lib/postgresql/data
+    networks:
+      - payment_saas_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d payment_saas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: payment_saas_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - payment_saas_redis_data:/data
+    networks:
+      - payment_saas_network
+    command: ["redis-server", "--appendonly", "yes"]
+
+volumes:
+  payment_saas_postgres_data:
+  payment_saas_redis_data:
+
+networks:
+  payment_saas_network:
+    driver: bridge
